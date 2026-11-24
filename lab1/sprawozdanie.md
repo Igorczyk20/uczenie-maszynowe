@@ -33,7 +33,7 @@ W katalogu `project/` wykonano `& $labPython -B -m unittest discover -s tests -v
 
 Test uruchomił skrypt na trzech syntetycznych wiadomościach z `tests/fixtures/messages.csv`. Sprawdził kod zakończenia, zapis i odczyt tymczasowego JSON, zgodność ścieżki wejściowej i oczekiwane liczebności 3 ogółem, 2 `ham` i 1 `spam`. Wynik dotyczy tych danych testowych. Raport ćwiczeniowy zweryfikowano osobno na podstawie `data/exercise.csv`.
 
-**Do uzupełnienia przez autora** — jedno zdanie własnymi słowami o tym, co potwierdził test.
+Test uruchomił program na trzech przygotowanych wiadomościach. Sprawdził, czy program zakończył się poprawnie, zapisał czytelny raport dla właściwego pliku i podał oczekiwane liczebności 3 wiadomości ogółem, 2 ham i 1 spam. Wynik OK potwierdził spełnienie tych warunków dla danych testowych.
 
 ## 5. Zmiana etykiety i porównanie raportów
 
