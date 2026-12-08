@@ -2,9 +2,11 @@
 
 **Repozytorium GitHub** — [Igorczyk20/uczenie-maszynowe](https://github.com/Igorczyk20/uczenie-maszynowe)
 
-**Aplikacja, model i poziom rozumowania** — Codex (aplikacja desktopowa) · `gpt-6.1-sol` · `xhigh`. Identyfikatory ustawień pochodzą z metadanych sesji.
+**Aplikacja, model i poziom rozumowania** — Codex (aplikacja desktopowa). W pierwotnej sesji użyto `gpt-6.1-sol` na poziomie `xhigh`, a w sesji poprawkowej `gpt-6.2-sol` na poziomie `xhigh`. Identyfikatory ustawień pochodzą z metadanych sesji.
 
-[Polecenie użytkownika](prompt.md) · [Decyzje agenta i ich weryfikacja](uzasadnienie-decyzji.md) · [Zapis rozmowy i narzędzi](sesje/sesja-1.jsonl)
+[Polecenie użytkownika](prompt.md) · [Decyzje agenta i ich weryfikacja](uzasadnienie-decyzji.md) · [Zapis rozmowy i narzędzi](sesje/sesja-1.jsonl) · [Zapis sesji poprawkowej](sesje/sesja-2.jsonl)
+
+Z powodu awarii komputera pełny eksport pierwotnej sesji jest niedostępny. Zachowany plik `sesja-1.jsonl` dokumentuje część praktyczną laboratorium. [Rekonstrukcja przebiegu](rekonstrukcja-sesji.md) porządkuje dostępne dowody i nie zastępuje oryginalnego eksportu.
 
 ## 1. Zlecenie, granice i odbiór
 
@@ -29,11 +31,9 @@ W zmienionym przykładzie linia `b,Oferta,spam` znalazła się wewnątrz cytowan
 
 ## 4. Gotowy test
 
-W katalogu `project/` wykonano `& $labPython -B -m unittest discover -s tests -v`, używając interpretera wskazanego w pytaniu 2. Test `test_cli_writes_expected_counts` zwrócił `Ran 1 test in 0.126s`, `OK` i kod `0`.
+**Pierwotne wykonanie.** W katalogu `project/` uruchomiłem `& $labPython -B -m unittest discover -s tests -v`. Test `test_cli_writes_expected_counts` zakończył się wynikiem `Ran 1 test in 0.126s`, `OK` i kodem `0`. Na próbce `tests/fixtures/messages.csv` sprawdził kod zakończenia skryptu, zapis i odczyt tymczasowego `summary.json`, ścieżkę wejścia i liczebności: 3 wiadomości ogółem, 2 `ham` i 1 `spam`. Wynik `OK` potwierdził spełnienie tych warunków na próbce testowej. Raport ćwiczeniowy `project/results/exercise-summary.json` sprawdzono osobno na jego danych wejściowych. [Zapis pierwotnego uruchomienia](https://github.com/Igorczyk20/uczenie-maszynowe/blob/c78f30093cb6f349c35923d6d4aab55d8dc84c1f/lab1/sesje/sesja-1.jsonl#L48-L49)
 
-Test uruchomił skrypt na trzech syntetycznych wiadomościach z `tests/fixtures/messages.csv`. Sprawdził kod zakończenia, zapis i odczyt tymczasowego JSON, zgodność ścieżki wejściowej i oczekiwane liczebności 3 ogółem, 2 `ham` i 1 `spam`. Wynik dotyczy tych danych testowych. Raport ćwiczeniowy zweryfikowano osobno na podstawie `data/exercise.csv`.
-
-Test uruchomił program na trzech przygotowanych wiadomościach. Sprawdził, czy program zakończył się poprawnie, zapisał czytelny raport dla właściwego pliku i podał oczekiwane liczebności 3 wiadomości ogółem, 2 ham i 1 spam. Wynik OK potwierdził spełnienie tych warunków dla danych testowych.
+**Próba podczas poprawy.** Przewidziałem, że po zmianie etykiety rekordu `test-002` z `spam` na `ham` raport testowy będzie zawierał 3 wiadomości ogółem, 3 `ham` i 0 `spam`, a test zakończy się niepowodzeniem. Po mojej zgodzie Codex zmienił etykietę w kopii projektu i uruchomił gotowy test z dotychczasowymi oczekiwaniami. Zgodnie z przewidywaniem raport testowy zawierał 3 `ham` i 0 `spam`. Asercja oczekiwała 2 `ham` i 1 `spam`, więc `unittest` zgłosił `FAILED (failures=1)` i zakończył się kodem `1`. Próba pokazała, że test wykrył rozbieżność liczebności.
 
 ## 5. Zmiana etykiety i porównanie raportów
 
