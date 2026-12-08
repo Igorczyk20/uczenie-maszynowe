@@ -6,6 +6,7 @@ from itertools import combinations
 import numpy as np
 from sklearn.model_selection import StratifiedGroupKFold, cross_val_predict
 
+from result_files import update_results
 from spam_filter import (
     FALSE_NEGATIVE_COST,
     FALSE_POSITIVE_COST,
@@ -15,9 +16,8 @@ from spam_filter import (
     build_pipeline,
     measure,
     prepare_text,
-    read_messages,
+    read_course_messages,
     spam_labels,
-    verify_course_file,
 )
 
 SEED = 2026
@@ -64,8 +64,7 @@ def best_cutoff(spam, scores):
 
 
 def compare():
-    digest = verify_course_file(TRAIN)
-    rows = read_messages(TRAIN)
+    rows, digest = read_course_messages(TRAIN)
     texts = [row["text"] for row in rows]
     spam = spam_labels(rows)
     groups, related_pairs = find_groups(texts)
@@ -129,18 +128,18 @@ def compare():
         "recommendation": {"model": recommended, "threshold": models[recommended]["best"]["threshold"]},
     }
 
-    RESULTS.mkdir(exist_ok=True)
-    (RESULTS / "selection.json").write_text(
-        json.dumps(summary, indent=2) + "\n", encoding="utf-8", newline="\n"
-    )
-    with (RESULTS / "cv_predictions.csv").open("w", encoding="utf-8", newline="") as stream:
-        writer = csv.writer(stream, lineterminator="\n")
-        writer.writerow(["message_id", "fold", "label", *MODELS])
-        for i, row in enumerate(rows):
-            writer.writerow([
-                row["message_id"], fold_by_row[i], row["label"],
-                *(float(scores_by_model[model][i]) for model in MODELS),
-            ])
+    with update_results(RESULTS) as staged:
+        (staged / "selection.json").write_text(
+            json.dumps(summary, indent=2) + "\n", encoding="utf-8", newline="\n"
+        )
+        with (staged / "cv_predictions.csv").open("w", encoding="utf-8", newline="") as stream:
+            writer = csv.writer(stream, lineterminator="\n")
+            writer.writerow(["message_id", "fold", "label", *MODELS])
+            for i, row in enumerate(rows):
+                writer.writerow([
+                    row["message_id"], fold_by_row[i], row["label"],
+                    *(float(scores_by_model[model][i]) for model in MODELS),
+                ])
     print(f"Zapisano przewidywania dla {len(rows)} wiadomości i porównanie w {RESULTS.name}/.")
     for model, result in models.items():
         print(model, result["best"])

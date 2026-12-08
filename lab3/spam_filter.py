@@ -1,7 +1,9 @@
 import csv
 import hashlib
+import io
 import json
 import re
+from collections import Counter
 from functools import partial
 from pathlib import Path
 
@@ -33,31 +35,53 @@ def prepare_text(text):
     return URL.sub(" __url__ ", text)
 
 
-def read_messages(path, *, labeled=True):
+def parse_messages(stream, name, *, labeled=True):
     required = {"message_id", "text"}
     if labeled:
         required.add("label")
-    with path.open(encoding="utf-8-sig", newline="") as stream:
-        reader = csv.DictReader(stream)
-        if not required.issubset(reader.fieldnames or ()):
-            raise ValueError(f"{path.name}: wymagane kolumny {sorted(required)}")
-        rows = list(reader)
+    reader = csv.DictReader(stream, strict=True)
+    fields = reader.fieldnames or ()
+    if len(set(fields)) != len(fields):
+        raise ValueError(f"{name}: powtórzone nagłówki CSV")
+    if not required.issubset(fields):
+        raise ValueError(f"{name}: wymagane kolumny {sorted(required)}")
 
-    if not rows or any(not row["message_id"] or not row["text"] for row in rows):
-        raise ValueError(f"{path.name}: brak wiadomości, identyfikatora lub tekstu")
+    rows = list(reader)
+    if not rows:
+        raise ValueError(f"{name}: brak wiadomości")
+    for row in rows:
+        if None in row or None in row.values():
+            raise ValueError(f"{name}: liczba wartości różni się od liczby kolumn")
+        if any(not row[column].strip() for column in required):
+            raise ValueError(f"{name}: pusta wartość wymaganego pola")
     if len({row["message_id"] for row in rows}) != len(rows):
-        raise ValueError(f"{path.name}: powtórzone identyfikatory")
+        raise ValueError(f"{name}: powtórzone identyfikatory")
     if labeled and any(row["label"] not in {"spam", "ham"} for row in rows):
-        raise ValueError(f"{path.name}: dopuszczalne etykiety to ham i spam")
+        raise ValueError(f"{name}: dopuszczalne etykiety to ham i spam")
     return rows
 
 
-def verify_course_file(path):
+def read_messages(path, *, labeled=True):
+    with path.open(encoding="utf-8-sig", newline="") as stream:
+        return parse_messages(stream, path.name, labeled=labeled)
+
+
+def read_course_messages(path):
     manifest = json.loads(path.with_name("manifest.json").read_text(encoding="utf-8"))
-    digest = hashlib.sha256(path.read_bytes()).hexdigest()
-    if digest != manifest["files"][path.name]["sha256"]:
+    expected = manifest["files"][path.name]
+    data = path.read_bytes()
+    digest = hashlib.sha256(data).hexdigest()
+    if digest != expected["sha256"]:
         raise ValueError(f"{path.name}: suma SHA-256 nie zgadza się z manifestem")
-    return digest
+
+    with io.StringIO(data.decode("utf-8-sig"), newline="") as stream:
+        rows = parse_messages(stream, path.name)
+    counts = Counter(row["label"] for row in rows)
+    if len(rows) != expected["rows"] or any(
+        not 0 < counts[label] == expected[label] for label in ("ham", "spam")
+    ):
+        raise ValueError(f"{path.name}: liczebności klas nie odpowiadają manifestowi")
+    return rows, digest
 
 
 def build_pipeline(model):

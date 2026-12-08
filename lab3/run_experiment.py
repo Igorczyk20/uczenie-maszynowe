@@ -1,16 +1,15 @@
-import hashlib
 import json
 
 import joblib
 
+from result_files import file_sha256, update_results
 from spam_filter import (
     RESULTS,
     TRAIN,
     build_pipeline,
     measure,
-    read_messages,
+    read_course_messages,
     spam_labels,
-    verify_course_file,
     write_predictions,
 )
 
@@ -21,39 +20,39 @@ VALIDATION = TRAIN.with_name("validation.csv")
 
 
 def run():
-    train_sha256 = verify_course_file(TRAIN)
-    learning = read_messages(TRAIN)
+    learning, train_sha256 = read_course_messages(TRAIN)
+    evaluation, validation_sha256 = read_course_messages(VALIDATION)
+    if {row["message_id"] for row in learning}.intersection(row["message_id"] for row in evaluation):
+        raise ValueError("Zbiory treningu i oceny zawierają wspólne identyfikatory.")
+
     pipeline = build_pipeline(MODEL)
     pipeline.fit([row["text"] for row in learning], spam_labels(learning))
-
-    RESULTS.mkdir(exist_ok=True)
-    artifact = RESULTS / "model.joblib"
-    joblib.dump({"model": MODEL, "threshold": THRESHOLD, "pipeline": pipeline}, artifact, compress=3)
-
-    validation_sha256 = verify_course_file(VALIDATION)
-    evaluation = read_messages(VALIDATION)
     scores = pipeline.predict_proba([row["text"] for row in evaluation])[:, 1]
-    predictions = RESULTS / "predictions.csv"
-    write_predictions(predictions, evaluation, scores, THRESHOLD)
     metrics = measure(spam_labels(evaluation), scores, THRESHOLD)
-    report = {
-        "model": MODEL,
-        "threshold": THRESHOLD,
-        "train_rows": len(learning),
-        "validation_rows": len(evaluation),
-        "train_sha256": train_sha256,
-        "validation_sha256": validation_sha256,
-        "model_sha256": hashlib.sha256(artifact.read_bytes()).hexdigest(),
-        "predictions_sha256": hashlib.sha256(predictions.read_bytes()).hexdigest(),
-        "metrics": {
-            **metrics,
-            "spam_recall": metrics["tp"] / (metrics["tp"] + metrics["fn"]),
-            "false_positive_rate": metrics["fp"] / (metrics["tn"] + metrics["fp"]),
-        },
-    }
-    (RESULTS / "evaluation.json").write_text(
-        json.dumps(report, indent=2) + "\n", encoding="utf-8", newline="\n"
-    )
+
+    with update_results(RESULTS) as staged:
+        artifact = staged / "model.joblib"
+        joblib.dump({"model": MODEL, "threshold": THRESHOLD, "pipeline": pipeline}, artifact, compress=3)
+        predictions = staged / "predictions.csv"
+        write_predictions(predictions, evaluation, scores, THRESHOLD)
+        report = {
+            "model": MODEL,
+            "threshold": THRESHOLD,
+            "train_rows": len(learning),
+            "validation_rows": len(evaluation),
+            "train_sha256": train_sha256,
+            "validation_sha256": validation_sha256,
+            "model_sha256": file_sha256(artifact),
+            "predictions_sha256": file_sha256(predictions),
+            "metrics": {
+                **metrics,
+                "spam_recall": metrics["tp"] / (metrics["tp"] + metrics["fn"]),
+                "false_positive_rate": metrics["fp"] / (metrics["tn"] + metrics["fp"]),
+            },
+        }
+        (staged / "evaluation.json").write_text(
+            json.dumps(report, indent=2) + "\n", encoding="utf-8", newline="\n"
+        )
     print(json.dumps(report, indent=2))
 
 

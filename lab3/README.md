@@ -28,7 +28,7 @@ Każda z 180 wiadomości otrzymuje wynik od modelu uczonego na pozostałych czę
 
 ## Końcowy trening i ocena
 
-Zatwierdzony wariant to wielomianowy naiwny Bayes i próg `0.2510825494666398`. Skrypt dopasowuje TF-IDF i model na pełnym `train.csv`, zapisuje oba wraz z progiem, a potem ocenia wynik na `validation.csv`. Oryginały obu plików odtwarza się z paczki kursowej. Skrypt weryfikuje je względem manifestu.
+Zatwierdzony wariant to wielomianowy naiwny Bayes i próg `0.2510825494666398`. Skrypt sprawdza sumy SHA-256, kolumny, liczebności klas i rozłączność identyfikatorów. TF-IDF i model są dopasowywane tylko na pełnym `train.csv`. `validation.csv` służy do obliczenia przewidywań i miar. Podczas zapisu skrypt przygotowuje pełny zestaw w katalogu tymczasowym i podmienia `results/` dopiero wtedy, gdy wszystkie pliki są gotowe. Błąd podczas przygotowania zachowuje wcześniejszy zestaw. Gdy nie powiedzie się podmiana, skrypt próbuje przywrócić wcześniejszy katalog i zachowuje kopię, jeśli system zablokuje przywrócenie.
 
 ```powershell
 .\.venv\Scripts\python.exe -B -W error run_experiment.py
@@ -44,7 +44,19 @@ Zatwierdzony wariant to wielomianowy naiwny Bayes i próg `0.2510825494666398`. 
 
 ```powershell
 .\.venv\Scripts\python.exe -B -W error predict.py results/model.joblib data/validation.csv .venv/predictions-reloaded.csv
-Get-FileHash results/predictions.csv, .venv/predictions-reloaded.csv -Algorithm SHA256
+.\.venv\Scripts\python.exe -B -W error verify_predictions.py results/predictions.csv .venv/predictions-reloaded.csv
 ```
 
-Zgodne sumy SHA-256 oznaczają zgodność wszystkich pozycji w obu plikach. Ten sam interfejs może przewidywać dla nowych tekstów.
+Weryfikator wyświetla wspólną sumę SHA-256 i zwraca kod 0 dla zgodnych plików. Różne sumy powodują kod 1. Przy przewidywaniu dla nowej wiadomości `message_id` jest identyfikatorem wyniku. Model korzysta z kolumny `text`. Czytnik odrzuca zduplikowane nagłówki i puste wartości wymaganych pól, także złożone z samych białych znaków.
+
+Po ponownym treningu porównuj przewidywania, miary i dopasowane parametry. Plik `model.joblib` może mieć inną sumę SHA-256, gdy zmieni się wewnętrzny identyfikator zapisywany przez scikit-learn. `evaluation.json` zawiera skrót modelu z danego przebiegu.
+
+Jeśli proces zostanie przerwany między zmianami nazw katalogów lub przywrócenie zostanie zablokowane, poprzedni zestaw pozostaje w `.results-update/previous/`. Po upewnieniu się, że żaden zapis już nie działa, można przywrócić tę kopię do `results/`. Jeśli `results/` już istnieje, najpierw sprawdź jego zawartość i zachowaj oba katalogi do czasu rozstrzygnięcia. Usuń pozostałości `.results-update/` dopiero po odzyskaniu wyników.
+
+## Testy deweloperskie
+
+Testy korzystają z małych lokalnych plików CSV i katalogów tymczasowych. Sprawdzają granicę progu, błędne nagłówki i wartości, kod zakończenia weryfikatora oraz zachowanie wcześniejszych wyników po błędnych danych, przerwanym zapisie i nieudanej podmianie.
+
+```powershell
+.\.venv\Scripts\python.exe -B -W error -m unittest discover -s tests -v
+```
