@@ -1,0 +1,19 @@
+{
+  "model": "multinomial_nb",
+  "threshold": 0.2510825494666398,
+  "train_rows": 180,
+  "validation_rows": 60,
+  "train_sha256": "c5d3e91e9ba758b8499bc825b34ce1f8f8392c31cb7205b3e3f3f122f51444e5",
+  "validation_sha256": "9f760885b9997063fd2a828acc961003acdb1e52569da9f37689ddef11dcf92f",
+  "model_sha256": "bdc5b24638bf116f6260dc4d669331ac5dd645c7a38018ab3682588a9d2a4baf",
+  "predictions_sha256": "e215d622b5e95169945cf631054f9bb4e4bbbea42bfd8ca498d67e127cea984c",
+  "metrics": {
+    "tn": 40,
+    "fp": 0,
+    "fn": 0,
+    "tp": 20,
+    "cost": 0,
+    "spam_recall": 1.0,
+    "false_positive_rate": 0.0
+  }
+}

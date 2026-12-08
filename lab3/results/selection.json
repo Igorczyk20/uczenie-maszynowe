@@ -1,0 +1,267 @@
+{
+  "input_sha256": "c5d3e91e9ba758b8499bc825b34ce1f8f8392c31cb7205b3e3f3f122f51444e5",
+  "seed": 2026,
+  "error_weights": {
+    "fn": 2,
+    "fp": 1
+  },
+  "group_similarity_threshold": 0.3,
+  "folds": [
+    {
+      "fold": 1,
+      "ham": 24,
+      "spam": 12
+    },
+    {
+      "fold": 2,
+      "ham": 24,
+      "spam": 12
+    },
+    {
+      "fold": 3,
+      "ham": 24,
+      "spam": 12
+    },
+    {
+      "fold": 4,
+      "ham": 24,
+      "spam": 12
+    },
+    {
+      "fold": 5,
+      "ham": 24,
+      "spam": 12
+    }
+  ],
+  "related_pairs": [
+    {
+      "message_ids": [
+        "bac28e58c42fa5f6",
+        "252c7bb468df4ea5"
+      ],
+      "jaccard": 0.384
+    },
+    {
+      "message_ids": [
+        "5ca18f579faec0e3",
+        "dd1a9d4a8ab7afdb"
+      ],
+      "jaccard": 0.4029363784665579
+    },
+    {
+      "message_ids": [
+        "5ca18f579faec0e3",
+        "49b0a7de89983d47"
+      ],
+      "jaccard": 0.5849731663685152
+    },
+    {
+      "message_ids": [
+        "538709913c367d14",
+        "7d7bd4edce7d8c3f"
+      ],
+      "jaccard": 0.6971153846153846
+    },
+    {
+      "message_ids": [
+        "538709913c367d14",
+        "ff30b5937f313b80"
+      ],
+      "jaccard": 0.7303921568627451
+    },
+    {
+      "message_ids": [
+        "dd1a9d4a8ab7afdb",
+        "91b37038b2ed2b60"
+      ],
+      "jaccard": 0.42980935875216636
+    },
+    {
+      "message_ids": [
+        "dd1a9d4a8ab7afdb",
+        "3b72fc89f045b050"
+      ],
+      "jaccard": 0.4283246977547496
+    },
+    {
+      "message_ids": [
+        "dd1a9d4a8ab7afdb",
+        "49b0a7de89983d47"
+      ],
+      "jaccard": 0.39717425431711145
+    },
+    {
+      "message_ids": [
+        "df3b67e11dfbf53c",
+        "885f0773c263e57b"
+      ],
+      "jaccard": 0.8010204081632653
+    },
+    {
+      "message_ids": [
+        "91b37038b2ed2b60",
+        "3b72fc89f045b050"
+      ],
+      "jaccard": 0.9553349875930521
+    },
+    {
+      "message_ids": [
+        "5d68e15980b474ac",
+        "6aefbd0a04c67923"
+      ],
+      "jaccard": 0.8928571428571429
+    },
+    {
+      "message_ids": [
+        "5d68e15980b474ac",
+        "c7a4390cb674606c"
+      ],
+      "jaccard": 0.7633587786259542
+    },
+    {
+      "message_ids": [
+        "7d7bd4edce7d8c3f",
+        "ff30b5937f313b80"
+      ],
+      "jaccard": 0.8021978021978022
+    },
+    {
+      "message_ids": [
+        "6aefbd0a04c67923",
+        "c7a4390cb674606c"
+      ],
+      "jaccard": 0.7518796992481203
+    },
+    {
+      "message_ids": [
+        "9dab509f223b2513",
+        "384c067df3284195"
+      ],
+      "jaccard": 0.8925619834710744
+    }
+  ],
+  "models": {
+    "logistic_regression": {
+      "best": {
+        "threshold": 0.3361104302396939,
+        "tn": 116,
+        "fp": 4,
+        "fn": 4,
+        "tp": 56,
+        "cost": 12
+      },
+      "at_half": {
+        "tn": 120,
+        "fp": 0,
+        "fn": 37,
+        "tp": 23,
+        "cost": 74
+      },
+      "by_fold": [
+        {
+          "fold": 1,
+          "tn": 23,
+          "fp": 1,
+          "fn": 0,
+          "tp": 12,
+          "cost": 1
+        },
+        {
+          "fold": 2,
+          "tn": 24,
+          "fp": 0,
+          "fn": 0,
+          "tp": 12,
+          "cost": 0
+        },
+        {
+          "fold": 3,
+          "tn": 22,
+          "fp": 2,
+          "fn": 1,
+          "tp": 11,
+          "cost": 4
+        },
+        {
+          "fold": 4,
+          "tn": 23,
+          "fp": 1,
+          "fn": 3,
+          "tp": 9,
+          "cost": 7
+        },
+        {
+          "fold": 5,
+          "tn": 24,
+          "fp": 0,
+          "fn": 0,
+          "tp": 12,
+          "cost": 0
+        }
+      ]
+    },
+    "multinomial_nb": {
+      "best": {
+        "threshold": 0.2510825494666398,
+        "tn": 117,
+        "fp": 3,
+        "fn": 0,
+        "tp": 60,
+        "cost": 3
+      },
+      "at_half": {
+        "tn": 120,
+        "fp": 0,
+        "fn": 46,
+        "tp": 14,
+        "cost": 92
+      },
+      "by_fold": [
+        {
+          "fold": 1,
+          "tn": 24,
+          "fp": 0,
+          "fn": 0,
+          "tp": 12,
+          "cost": 0
+        },
+        {
+          "fold": 2,
+          "tn": 24,
+          "fp": 0,
+          "fn": 0,
+          "tp": 12,
+          "cost": 0
+        },
+        {
+          "fold": 3,
+          "tn": 22,
+          "fp": 2,
+          "fn": 0,
+          "tp": 12,
+          "cost": 2
+        },
+        {
+          "fold": 4,
+          "tn": 24,
+          "fp": 0,
+          "fn": 0,
+          "tp": 12,
+          "cost": 0
+        },
+        {
+          "fold": 5,
+          "tn": 23,
+          "fp": 1,
+          "fn": 0,
+          "tp": 12,
+          "cost": 1
+        }
+      ]
+    }
+  },
+  "recommendation": {
+    "model": "multinomial_nb",
+    "threshold": 0.2510825494666398
+  }
+}
